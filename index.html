@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Прогуляемся вдвоём?</title>
+</head>
+<body>
+<script>
+// Приглашение на свидание: вся страница (стили, разметка и логика) в одном JavaScript-файле.
+(function () {
+  function start() {
+    document.documentElement.lang = 'ru';
+    document.title = 'Прогуляемся вдвоём?';
+
+    var font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Manrope:wght@400;600&display=swap';
+    document.head.appendChild(font);
+
+    var style = document.createElement('style');
+    style.textContent = `
+:root{
+  --bg1:#fff1f4; --bg2:#ffd3e0; --glow:#ff9db8; --ink:#4a1730; --muted:#8a4a66; --card:rgba(255,255,255,.7); --line:#f4b8cb; --rose:#e63a6a; --on-rose:#fff; --gold:#b97a3c;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg1:#2a0e22; --bg2:#531a3f; --glow:#a8325f; --ink:#fff0f4; --muted:#e3b4c6; --card:rgba(42,14,34,.62); --line:#7a3258; --rose:#ff6f93; --on-rose:#2a0e22; --gold:#f2c48d; }
+}
+:root[data-theme="dark"]{ --bg1:#2a0e22; --bg2:#531a3f; --glow:#a8325f; --ink:#fff0f4; --muted:#e3b4c6; --card:rgba(42,14,34,.62); --line:#7a3258; --rose:#ff6f93; --on-rose:#2a0e22; --gold:#f2c48d; }
+*,*::before,*::after{box-sizing:inherit}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 50% 0%,var(--glow),transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg1));background-attachment:fixed;color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:17px;line-height:1.55;display:flex;align-items:center;justify-content:center;overflow-x:hidden}
+main{width:100%;max-width:440px;padding:24px;text-align:center;position:relative;z-index:2}
+.card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:32px;padding:36px 24px;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(30px,8vw,40px);line-height:1.15;margin:0 0 12px}
+p{margin:0 0 24px;color:var(--muted)}
+.big{font-size:52px;line-height:1;margin-bottom:14px;display:block}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;min-height:96px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;cursor:pointer;padding:14px 28px;transition:transform .2s ease}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.yes{background:var(--rose);color:var(--on-rose);font-size:18px;transform:scale(var(--s,1));box-shadow:0 8px 24px rgba(230,58,106,.35)}
+.no{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.no.run{position:fixed;z-index:5}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:24px}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 18px;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.label{font-weight:600;margin:0 0 10px;color:var(--gold)}
+.pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:-8px 0 24px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;margin-bottom:6px}
+.cal b{font-size:12px;font-weight:600;color:var(--muted)}
+.cal .cap{grid-column:1/-1;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:20px;color:var(--ink);margin-bottom:2px}
+.cal button{padding:0;height:40px;border-radius:12px;font-size:15px;background:transparent;color:var(--muted);border:1px solid transparent;opacity:.35;cursor:default}
+.cal button.ok{opacity:1;color:var(--ink);border-color:var(--line);cursor:pointer}
+.cal button.ok[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.pick input{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:14px;padding:10px 12px;color-scheme:light dark}
+.out{background:rgba(255,255,255,.14);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 16px;color:var(--ink);text-align:left;white-space:pre-wrap}
+.soft{background:none;color:var(--muted);text-decoration:underline;font-weight:400;font-size:14px;padding:8px;margin-top:8px}
+[hidden]{display:none!important}
+.conf,.float{position:fixed;pointer-events:none}
+.conf{top:-40px;font-size:26px;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.float{bottom:-40px;z-index:1;opacity:.5;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(var(--dx,0px))}}
+@media (prefers-reduced-motion: reduce){.conf,.float{display:none}button{transition:none}}
+`;
+    document.head.appendChild(style);
+
+    var main = document.createElement('main');
+    main.innerHTML = `
+  <section class="card" id="ask">
+    <span class="big" aria-hidden="true">🌹</span>
+    <h1>Прогуляемся вдвоём по вечернему Петербургу?</h1>
+    <p id="hint">Огни на набережных, тёплый кофе и ты. Остальное я возьму на себя.</p>
+    <div class="row">
+      <button class="yes" id="yes" type="button">Да</button>
+      <button class="no" id="no" type="button">Нет</button>
+    </div>
+    <button class="soft" id="think" type="button">Мне нужно подумать</button>
+  </section>
+
+  <section class="card" id="plan" hidden>
+    <span class="big" aria-hidden="true">💖</span>
+    <h1>Это прекрасно</h1>
+    <p>Давай выберем, когда и куда пойдём.</p>
+    <p class="label">Когда</p>
+    <div class="chips" id="days"></div>
+    <div class="pick" id="pick" hidden>
+      <div class="cal" id="cal" aria-label="Декабрь 2026"></div>
+      <div class="chips" id="tm" style="width:100%;margin:0"></div>
+    </div>
+    <p class="label">Куда</p>
+    <div class="chips" id="things"></div>
+    <button class="yes" id="next" type="button" hidden>Дальше</button>
+  </section>
+
+  <section class="card" id="movie" hidden>
+    <span class="big" aria-hidden="true">🎬</span>
+    <h1>Поедешь ли ты со мной смотреть фильм?</h1>
+    <p id="hint2">Выберу то, что понравится именно тебе. И попкорн за мной.</p>
+    <div class="row">
+      <button class="yes" id="yes2" type="button">Да</button>
+      <button class="no" id="no2" type="button">Нет</button>
+    </div>
+    <button class="soft" id="skip" type="button">Про фильм потом решим</button>
+  </section>
+
+  <section class="card" id="done" hidden>
+    <span class="big" aria-hidden="true">💌</span>
+    <h1>Всё решено</h1>
+    <p>Осталось отправить мне ответ.</p>
+    <div class="out" id="out"></div>
+    <button class="yes" id="copy" type="button">Скопировать и отправить</button>
+  </section>
+
+  <section class="card" id="later" hidden>
+    <span class="big" aria-hidden="true">🕊️</span>
+    <h1>Без спешки</h1>
+    <p>Подумай спокойно и напиши, когда будешь готова. Любой ответ для меня важен.</p>
+  </section>
+`;
+    document.body.appendChild(main);
+
+    // ---- логика ----
+
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var yes=$('yes'), no=$('no'), hint=$('hint'), yes2=$('yes2'), no2=$('no2'), hint2=$('hint2');
+  var lines=['Кнопка «Нет» сегодня стесняется','Она просто убегает от тебя','Может, всё-таки «Да»?','Я так старался над этой страницей','Кнопка «Да» уже выросла от нетерпения','Ты сегодня очень красивая, соглашайся','Давай, будет по-настоящему хорошо','Последний шанс нажать «Нет» 🙂'];
+  var lines2=['Кнопка «Нет» не любит кино','Она убегает от попкорна','Фильм будет хороший, обещаю','Я даже плед захвачу','Ну пожалуйста 🥺','Кнопка «Да» уже ждёт тебя','С тобой любой фильм лучше','Последний шанс нажать «Нет» 🙂'];
+  var movie=null;
+
+  function dodger(noB,yesB,hintEl,msgs,giveUp){
+    var n=0;
+    function run(e){
+      if(e&&e.preventDefault) e.preventDefault();
+      n++;
+      var w=window.innerWidth, h=window.innerHeight, bw=noB.offsetWidth, bh=noB.offsetHeight;
+      noB.classList.add('run');
+      noB.style.left=Math.max(8,Math.random()*(w-bw-16))+'px';
+      noB.style.top=Math.max(8,Math.random()*(h-bh-16))+'px';
+      yesB.style.setProperty('--s',Math.min(1+n*0.1,1.8));
+      hintEl.textContent=msgs[Math.min(n-1,msgs.length-1)];
+      if(n>=8){noB.textContent='Ладно, да'; noB.removeEventListener('pointerenter',run); noB.removeEventListener('touchstart',run); noB.removeEventListener('click',run); noB.addEventListener('click',giveUp);}
+    }
+    noB.addEventListener('pointerenter',run);
+    noB.addEventListener('touchstart',run,{passive:false});
+    noB.addEventListener('click',run);
+  }
+
+  // floating hearts in the background
+  var hs=['💗','💕','🌸','✨','💖'];
+  for(var i=0;i<12;i++){
+    var f=document.createElement('span'); f.className='float'; f.textContent=hs[i%hs.length]; f.setAttribute('aria-hidden','true');
+    f.style.left=(Math.random()*96)+'vw'; f.style.fontSize=(16+Math.random()*18)+'px';
+    f.style.animationDuration=(14+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*20)+'s';
+    f.style.setProperty('--dx',((Math.random()-.5)*80)+'px');
+    document.body.appendChild(f);
+  }
+
+  function confetti(){
+    var em=['💖','✨','🌹','💫','💕'];
+    for(var i=0;i<36;i++){
+      var s=document.createElement('span'); s.className='conf'; s.textContent=em[i%em.length];
+      s.style.left=Math.random()*100+'vw'; s.style.animationDuration=(2+Math.random()*2.5)+'s'; s.style.animationDelay=(Math.random()*0.8)+'s';
+      document.body.appendChild(s); setTimeout(function(el){el.remove()},5500,s);
+    }
+  }
+  function show(id){['ask','plan','movie','done','later'].forEach(function(x){$(x).hidden=(x!==id)}); no.classList.remove('run'); no2.classList.remove('run')}
+  function choose(){show('plan'); confetti();}
+  function toMovie(){show('movie'); confetti();}
+  function finish(m){movie=m; update(); show('done'); if(m) confetti();}
+  yes.addEventListener('click',choose);
+  dodger(no,yes,hint,lines,choose);
+  dodger(no2,yes2,hint2,lines2,function(){finish(true)});
+  yes2.addEventListener('click',function(){finish(true)});
+  $('skip').addEventListener('click',function(){finish(false)});
+  $('next').addEventListener('click',toMovie);
+  $('think').addEventListener('click',function(){show('later')});
+
+  var day=null, thing=null, own=false, selDate=null, selTime=null;
+  function fmtDate(v){
+    try{var p=v.split('-'); var dt=new Date(+p[0],+p[1]-1,+p[2]); return dt.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});}catch(e){return v}
+  }
+  function currentDay(){
+    if(!own) return day;
+    var dv=selDate, tv=selTime;
+    if(!dv) return null;
+    return fmtDate(dv)+(tv?', в '+tv:'');
+  }
+  function update(){
+    var dd=currentDay();
+    $('next').hidden=!(dd&&thing);
+    if(!dd||!thing) return;
+    var msg='Я согласна 💖\nКогда: '+dd+'\nКуда: '+thing+(movie?'\nИ фильм смотрим вместе 🎬':'');
+    $('out').textContent=msg; $('copy').textContent='Скопировать и отправить';
+  }
+  function chips(id,items,onPick){
+    var box=$(id);
+    items.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){
+        Array.prototype.forEach.call(box.children,function(c){c.setAttribute('aria-pressed','false')});
+        b.setAttribute('aria-pressed','true'); onPick(t); update();
+      });
+      box.appendChild(b);
+    });
+  }
+  var OWN='Назначу сама 🗓️';
+  chips('days',['Сегодня','Завтра','В выходные',OWN],function(t){
+    own=(t===OWN); $('pick').hidden=!own; if(!own) day=t;
+  });
+  chips('things',[
+    'Выпить',
+    'По красивому Питеру',
+    'В аквапарк'
+],function(t){thing=t});
+  chips('tm',['18:00','19:00','20:00','21:00'],function(t){selTime=t});
+  // December 2026: only these days can be picked
+  var ALLOWED=[7,8,11,12,13], cal=$('cal');
+  var cap=document.createElement('div'); cap.className='cap'; cap.textContent='Декабрь'; cal.appendChild(cap);
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(n){var x=document.createElement('b'); x.textContent=n; cal.appendChild(x)});
+  for(var k=0;k<1;k++){cal.appendChild(document.createElement('span'))} // Dec 1, 2026 is a Tuesday
+  for(var d=1;d<=31;d++){
+    (function(d){
+      var b=document.createElement('button'); b.type='button'; b.textContent=d; b.setAttribute('aria-pressed','false');
+      if(ALLOWED.indexOf(d)>-1){
+        b.className='ok';
+        b.addEventListener('click',function(){
+          Array.prototype.forEach.call(cal.querySelectorAll('button'),function(c){c.setAttribute('aria-pressed','false')});
+          b.setAttribute('aria-pressed','true'); selDate='2026-12-'+(d<10?'0'+d:d); update();
+        });
+      } else { b.disabled=true; }
+      cal.appendChild(b);
+    })(d);
+  }
+
+  $('copy').addEventListener('click',function(){
+    var t=$('out').textContent, b=$('copy');
+    try{
+      navigator.clipboard.writeText(t).then(function(){b.textContent='Скопировано. Вставь в чат'},function(){b.textContent='Выдели текст выше и скопируй'});
+    }catch(e){b.textContent='Выдели текст выше и скопируй'}
+  });
+})();
+
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
